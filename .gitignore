@@ -27,6 +27,12 @@ ml/SpeechToText/data
 .idea/
 .DS_Store
 Thumbs.db
+# Python
+.venv/
+__pycache__/
+*.pyc
+.env
 
 # Trained models
 ml/SpeechToText/models/whisper-tiny.en-dailytalk/
+ml/SpeechToText/data/
