@@ -1,30 +1,40 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.core.config import settings
-from app.api.routes import health
+from app import config
+from app.routers import speechToText
+from app.services import asrspeech
 
-app = FastAPI(
-    title=settings.app_name,
-    version="0.1.0",
-    description="Backend API for the HearAI accessibility assistant.",
-)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    asrspeech.load_model()      # chargé une seule fois au démarrage
+    yield
+
+
+app = FastAPI(title="Sign & Sound API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
-    allow_credentials=True,
+    allow_origins=config.CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(health.router)
+app.include_router(speechToText.router)
+# plus tard : app.include_router(soundDetection.router) ; app.include_router(signToText.router)
 
+
+#@app.get("/health")
+#def health():
+    #return {
+        #"status": "ok",
+        #"asr_loaded": asrspeech.is_loaded(),
+        #"asr_error": asrspeech.last_error(),
+    #}
 
 @app.get("/")
-def root() -> dict[str, str]:
-    return {
-        "message": "Welcome to HearAI API",
-        "docs": "/docs",
-        "health": "/health",
-    }
+def root():
+    return {"message": "Sign & Sound API", "docs": "/docs"}
